@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cửu Long — Hành trình xuôi dòng Mê Kông</title>
+  <meta name="description" content="Hành trình 3D xuôi dòng Mê Kông từ biên giới Campuchia ra Biển Đông: bè cá, làng hoa, chợ nổi, lò gạch, lò kẹo dừa và lịch sử đồng bằng sông Cửu Long.">
+  <meta name="theme-color" content="#0e110e">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Every module is requested at once, instead of one import level per round trip. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.min.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+  <link rel="modulepreload" href="js/i18n.js">
+  <link rel="modulepreload" href="js/main.js">
+  <link rel="modulepreload" href="js/text-vi.js">
+  <link rel="modulepreload" href="js/state.js">
+  <link rel="modulepreload" href="js/assets.js">
+  <link rel="modulepreload" href="js/river.js">
+  <link rel="modulepreload" href="js/sky.js">
+  <link rel="modulepreload" href="js/stops.js">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/minimap.js">
+  <link rel="modulepreload" href="js/world/kit.js">
+  <link rel="modulepreload" href="js/world/people.js">
+  <link rel="modulepreload" href="js/world/boats.js">
+  <link rel="modulepreload" href="js/world/houses.js">
+  <link rel="modulepreload" href="js/world/vegetation.js">
+  <link rel="modulepreload" href="js/world/life.js">
+  <link rel="modulepreload" href="vendor/three/build/three.module.min.js">
+  <link rel="modulepreload" href="vendor/three/examples/jsm/objects/Sky.js">
+  <link rel="modulepreload" href="vendor/three/examples/jsm/utils/BufferGeometryUtils.js">
+  <!-- Fonts load without blocking the page; system fonts are used until they arrive. -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Noto+Serif:ital,wght@0,600;1,400&display=swap" media="print" onload="this.media='all'">
+</head>
+<body>
+  <canvas id="scene" aria-label="Không gian 3D sông Mê Kông" data-i18n-aria="canvasAria"></canvas>
+
+  <div id="intro" class="overlay">
+    <div class="intro-card">
+      <button class="lang-toggle intro-lang" lang="en" title="Switch to English">English</button>
+      <div class="eyebrow" data-i18n="introEyebrow">Hành trình 3D qua đồng bằng sông Cửu Long</div>
+      <h1><span translate="no">Cửu Long</span> <span class="sub" data-i18n="introSpan">· Xuôi dòng Mê Kông</span></h1>
+      <p data-i18n="introP">Theo con thuyền từ biên giới Campuchia ra tới Biển Đông, qua chín địa danh nơi dòng sông đã góp phần làm nên lịch sử Việt Nam và đến nay vẫn định hình đời sống thường nhật: bè cá và làng Chăm, phế tích một thương cảng hai nghìn năm tuổi, làng hoa, chợ nổi, lò gạch, lò kẹo dừa và những cửa sông.</p>
+      <p class="note" data-i18n="introNote">Sông Mê Kông không chạm tới biên giới Việt – Lào. Từ Lào, sông chảy qua Campuchia rồi vào Việt Nam tại Vĩnh Xương – nơi hành trình này bắt đầu. Dòng sông ở đây được cách điệu thành một dòng chảy duy nhất; bản đồ nhỏ ở góc màn hình cho biết vị trí thật của từng chặng.</p>
+      <ul class="keys" data-i18n-html="keys">
+        <li><b>Xuôi dòng</b> để thuyền khởi hành; thuyền sẽ dừng lại ở từng chặng.</li>
+        <li><b>Cuộn chuột</b> hoặc <kbd>↑</kbd><kbd>↓</kbd> để di chuyển dọc dòng sông.</li>
+        <li><b>Kéo</b> để nhìn quanh. <kbd>←</kbd><kbd>→</kbd> hoặc ⏮ ⏭ để chuyển chặng.</li>
+        <li class="touch-only">Trên điện thoại, chạm vào tên chặng để đọc câu chuyện.</li>
+      </ul>
+      <div class="bar" aria-hidden="true"><div id="loading-bar"></div></div>
+      <div class="loading-text" id="loading-text" role="status">Đang tải…</div>
+      <button id="start" class="primary" disabled>Đang tải…</button>
+    </div>
+  </div>
+
+  <div id="ui" class="hidden">
+    <header id="topbar">
+      <div class="brand"><span translate="no">Cửu Long</span> <small data-i18n="brandSmall">Hành trình Mê Kông</small></div>
+      <div class="top-buttons">
+        <button id="btn-timeline" data-i18n="timeline" data-i18n-title="timelineTitle" title="Lịch sử đồng bằng">Dòng thời gian</button>
+        <button id="btn-sound" data-i18n-title="soundTitle" title="Tiếng sông nước" aria-pressed="false">Âm thanh: tắt</button>
+        <button id="btn-credits" data-i18n="credits" title="Ghi công">Ghi công</button>
+        <button id="btn-hide" data-i18n="hideUI" data-i18n-title="hideTitle" title="Ẩn giao diện (H)">Ẩn giao diện</button>
+        <button class="lang-toggle short" lang="en" title="Switch to English">EN</button>
+      </div>
+    </header>
+
+    <nav id="stops" aria-label="Các chặng" data-i18n-aria="stopsAria"></nav>
+
+    <aside id="panel" aria-live="polite">
+      <button id="panel-close" class="icon" title="Thu gọn">–</button>
+      <div class="panel-inner">
+        <button id="p-head" class="p-head" aria-expanded="true"><span class="eyebrow" id="p-num"></span><span class="h2" id="p-vi" translate="no"></span></button>
+        <div class="en" id="p-en"></div>
+        <div class="province" id="p-prov"></div>
+        <h3 data-i18n="history">Lịch sử</h3><p id="p-hist"></p>
+        <h3 data-i18n="life">Đời sống trên sông</h3><p id="p-life"></p>
+        <div class="know"><b data-i18n="know">Có thể bạn chưa biết</b> <span id="p-know"></span></div>
+        <h3 data-i18n="words">Tiếng miền Tây</h3><ul class="words" id="p-words"></ul>
+      </div>
+    </aside>
+    <div id="between" class="hidden"></div>
+
+    <div id="minimap" translate="no"></div>
+
+    <div id="controls">
+      <button id="btn-prev" data-i18n-title="prev" title="Chặng trước">⏮</button>
+      <button id="btn-cruise" class="primary" data-i18n-title="cruiseTitle" title="Xuôi dòng (phím cách)">▶ Xuôi dòng</button>
+      <button id="btn-next" data-i18n-title="next" title="Chặng sau">⏭</button>
+      <button id="btn-speed" data-i18n-title="speedTitle" title="Tốc độ">1×</button>
+      <div id="progress"><div id="progress-fill"></div></div>
+    </div>
+
+    <section id="timeline" class="hidden" aria-label="Dòng thời gian" data-i18n-aria="timeline">
+      <button id="timeline-close" class="icon" data-i18n-title="close" title="Đóng">×</button>
+      <h3 data-i18n="timelineHead">Đồng bằng qua các thời kỳ</h3>
+      <ol id="timeline-list"></ol>
+    </section>
+  </div>
+
+  <button id="show-ui" class="hidden" data-i18n="showUI">Hiện giao diện</button>
+
+  <div id="credits" class="overlay hidden">
+    <div class="intro-card">
+      <h2 data-i18n="creditsH">Ghi công</h2>
+      <p data-i18n-html="creditsP">Chất liệu bề mặt cho đất và công trình, cùng các mô hình bình gốm, nải chuối và cây dương xỉ, lấy từ <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> theo giấy phép CC0. Đồ họa dựng bằng <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (giấy phép MIT). Mọi chi tiết đặc trưng của Mê Kông – ghe thuyền, con người, nhà cửa, đình chùa, lò gạch, hàng dừa và chính dòng sông – đều được lập trình riêng cho dự án này.</p>
+      <ul id="credit-list" class="credit-list"></ul>
+      <p class="note" data-i18n="creditsNote">Thông tin được tổng hợp từ các nguồn đã công bố và trình bày giản lược. Tên tỉnh, thành theo đợt sắp xếp đơn vị hành chính năm 2025. Danh sách đầy đủ tài nguyên: tệp CREDITS.md trong kho mã nguồn.</p>
+      <button id="credits-close" class="primary" data-i18n="close">Đóng</button>
+    </div>
+  </div>
+
+  <div id="finale" class="overlay hidden">
+    <div class="intro-card">
+      <div class="eyebrow" data-i18n="finaleEyebrow">Biển Đông</div>
+      <h2 data-i18n="finaleH">Cuối hành trình</h2>
+      <p data-i18n="finaleP">Từ Vĩnh Xương, dòng sông đã đưa bạn qua bè cá và làng Chăm, một thương cảng cổ, những giàn hoa, chợ nổi, lò gạch, miệt vườn, tiếng đờn trên cù lao và những rặng dừa, để rồi ra tới biển. Mỗi cánh đồng bạn vừa đi qua đều được bồi đắp từ phù sa của dòng sông này.</p>
+      <button id="finale-close" class="primary" data-i18n="finaleStay">Ở lại ngắm hoàng hôn</button>
+      <button id="finale-restart" data-i18n="finaleRestart">Đi lại từ đầu</button>
+    </div>
+  </div>
+
+  <div id="fade"></div>
+  <noscript><p class="noscript">Hành trình này cần JavaScript và WebGL. This journey needs JavaScript and WebGL.</p></noscript>
+  <script>
+    // Report a start-up failure on the intro card instead of loading forever.
+    addEventListener('error', function (e) {
+      var t = document.getElementById('loading-text'), en = document.documentElement.lang === 'en';
+      if (t) t.textContent = (en ? 'Could not start: ' : 'Không thể khởi động: ') + (e.message || (en ? 'a file failed to load' : 'không tải được tệp')) + (en ? '. This journey needs WebGL.' : '. Hành trình này cần WebGL.');
+    });
+  </script>
+  <!-- Runs as soon as it arrives, ahead of the 3D code, so English readers see English early. -->
+  <script type="module" src="js/i18n.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
